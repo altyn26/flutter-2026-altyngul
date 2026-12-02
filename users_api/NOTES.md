@@ -113,3 +113,57 @@ A widget, unlike a _buildX() method, can be const, has its own rebuild scope
 (and its own Element), shows up by name in DevTools, and can be pumped in a test on its own.
 UsersScreen has no filter row: the city filter lives in Settings, so the extracted
 parts are UsersAppBar, OfflineBanner, EmptyView, UsersBody and the error views.
+
+## Practice 13 — Level 5: reading a trace
+
+Run: `flutter run -d chrome`, FakeUserRepository returning user 1 with `"lat": -37.3159`
+(a number instead of a string).
+
+```
+DartError: TypeError: -37.3159: type 'double' is not a subtype of type 'String'
+dart-sdk/lib/_internal/js_dev_runtime/private/ddc_runtime/errors.dart 274:3  throw_
+dart-sdk/lib/_internal/js_shared/lib/rti.dart 1717:3                         _asString
+package:users_api/features/users/user.dart 11:35                             fromJson
+package:users_api/features/users/user.dart 39:14                             fromJson
+package:users_api/features/users/user.dart 100:24                            fromJson
+package:users_api/features/users/fake_user_repository.dart 77:26             <fn>
+dart-sdk/lib/_internal/js_dev_runtime/patch/async_patch.dart 618:19          <fn>
+... (async plumbing of the SDK)
+package:users_api/features/users/fake_user_repository.dart 71:3              <fn>
+...
+dart-sdk/lib/_internal/js_dev_runtime/private/isolate_helper.dart 47:11      internalCallback
+```
+
+1. **Message:** `TypeError: -37.3159: type 'double' is not a subtype of type 'String'`
+   — the code claimed a value is a String; the value `-37.3159` is a double.
+
+2. **My first frame:** `package:users_api/features/users/user.dart 11:35  fromJson`
+   — the first two frames are inside dart-sdk (`throw_`, `_asString`), so I skip them.
+   Line 11 is `lat: double.parse(json['lat'] as String)` in **Geo.fromJson**;
+   column 35 points at the `as String` cast.
+
+3. **The path (read down):**
+   - `user.dart 11:35` — Geo.fromJson (the cast of `lat`)
+   - `user.dart 39:14` — Address.fromJson (`geo: Geo.fromJson(...)`)
+   - `user.dart 100:24` — User.fromJson (`address: Address.fromJson(...)`)
+   - `fake_user_repository.dart 77:26` — FakeUserRepository.getAll
+   - then SDK async frames (`async_patch.dart`, `future_impl.dart`), and above them
+     `fake_user_repository.dart 71:3` — the `await _wait()` that resumed getAll.
+   On the web (DDC) the async gap is shown as SDK plumbing instead of
+   `<asynchronous suspension>`, so the caller `UsersModel.load` does not appear;
+   on the Dart VM (`flutter run -d windows`) it would be
+   `<asynchronous suspension>` followed by `UsersModel.load`.
+
+4. **The data that went in:** user 1 (Leanne Graham), field `address.geo.lat`,
+   value `-37.3159` as a JSON number instead of the string `"-37.3159"`.
+
+5. **What the user saw:** not a crash but "No users here" — a lie.
+   UsersModel.load catches only ApiException, so the TypeError went past it:
+   `error` stayed null, `items` stayed empty, and the screen showed the empty state.
+
+**Why #0 is the right place to throw and the wrong place to fix:**
+Geo.fromJson is where the claim "lat is a String" is checked, so that is where it must
+fail loudly; but Geo cannot know that the server broke the contract or what the user
+should see. The repository is the border with the outside world, so it maps the
+TypeError to `BadResponseException` and the screen shows the generic error instead of
+a crash or a false "No users here".
