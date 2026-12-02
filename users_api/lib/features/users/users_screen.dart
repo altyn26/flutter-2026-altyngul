@@ -8,12 +8,9 @@ import '../../core/api/api_exception.dart';
 import 'widgets/access_error.dart';
 import 'widgets/generic_error.dart';
 import 'widgets/server_error.dart';
-import 'user.dart';
-import 'user_detail_screen.dart';
 import 'users_model.dart';
 import 'new_user_screen.dart';
 import 'widgets/loading_view.dart';
-import 'widgets/message_view.dart';
 import 'widgets/offline.dart';
 import 'widgets/user_list.dart';
 
