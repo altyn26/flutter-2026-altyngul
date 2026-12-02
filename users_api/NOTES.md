@@ -107,3 +107,9 @@ Against the old UsersModel that built its own repository inside, the first line
 of the "NoConnection sets error" test I cannot write is the arrange step: there is
 no way to hand the model a FakeUserRepository(fail: true), so the only way to get
 a NoConnectionException would be to really turn off the network.
+
+## Practice 13 — Level 4
+A widget, unlike a _buildX() method, can be const, has its own rebuild scope
+(and its own Element), shows up by name in DevTools, and can be pumped in a test on its own.
+UsersScreen has no filter row: the city filter lives in Settings, so the extracted
+parts are UsersAppBar, OfflineBanner, EmptyView, UsersBody and the error views.
