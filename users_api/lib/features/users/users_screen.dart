@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import 'widgets/server_error.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 import 'users_model.dart';
@@ -94,20 +95,6 @@ class UserList extends StatelessWidget {
       ),
     );
   }
-}
-
-class ServerError extends StatelessWidget {
-  const ServerError(this.status, {super.key, required this.onRetry});
-
-  final int status;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => MessageView(
-    icon: Icons.cloud_off,
-    text: 'Server error ($status).\nTry again later.',
-    onRetry: onRetry,
-  );
 }
 
 class AccessError extends StatelessWidget {
