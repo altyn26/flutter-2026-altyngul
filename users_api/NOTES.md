@@ -181,10 +181,6 @@ a crash or a false "No users here".
 - Broke it on purpose: `versionCode = 1` in Gradle + pubspec `1.0.1+3` → About still
   showed `1.0.1 (1)`. That is the third-upload rejection: the store sees build 1 again.
 
-  ## Level 2: signing key
-- Keystore: `C:\Users\baisu\upload-keystore.jks` (outside the project folder)
-- Backup: Telegram Saved Messages (password stored separately)
-
 ## Level 2: signing key
 - Keystore: `C:\Users\baisu\upload-keystore.jks` (outside the project folder)
 - Backup: Telegram Saved Messages (password stored separately)
@@ -246,10 +242,41 @@ compile-time const, so in release the tile and the prefs read are removed entire
 - Found while generating the splash: `ios/Runner/Info.plist` was truncated at line 31
   (since Practice 12, when the camera usage strings were added) — invalid XML, an
   iOS build would have failed. Restored the full file with both usage strings.
-- Removed INTERNET from the main manifest and ran a release build: the Offline view
-  instantly and forever. The debug manifest declares INTERNET for you, the main one
-  does not — debug works, release cannot open a socket. Put it back.
+- Removed INTERNET from the main manifest: a **debug** run still loaded the list
+  (the debug manifest declares INTERNET for you); a **release** run showed
+  "No connection" instantly, even with Wi-Fi on. Put the line back.
+- Installing the release over the debug build failed: "signatures do not match" —
+  Android refuses an update signed with a different key.
 
-  - Installing the release over the debug build failed: "signatures do not match" —
-  Android refuses an update signed with a different key. Flutter uninstalled the
-  debug version first.
+## Level 5: release
+
+    flutter build apk --release --split-per-abi --obfuscate \
+      --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+
+| build | size |
+|---|---|
+| `flutter build apk --debug` (app-debug.apk) | 94 MB |
+| release, arm64-v8a (split, obfuscated) | 18 MB |
+| `flutter build appbundle` (app-release.aab, every ABI) | 50 MB |
+
+Debug carries the Dart VM, the JIT compiler and debugging tools; release is compiled
+ahead of time to native code for one CPU architecture — ~5× smaller.
+
+About shows `1.0.1 (4002)` on x86_64 (and `(2002)` on arm64), not `(2)`: with
+`--split-per-abi` Flutter adds 1000 × ABI number to versionCode so the store can
+tell the APKs apart.
+
+### Symbols
+Archived per build in `releases/1.0.1+2/` (gitignored), together with the APKs and
+the AAB. Without them a crash log from an obfuscated release is only addresses:
+
+    #00 abs 0000007a3f2c1e4c _kDartIsolateSnapshotInstructions+0x1a2b4c
+
+With the symbols from the **same** build it turns back into files and lines:
+
+    flutter symbolize -i crash.txt -d releases/1.0.1+2/symbols/app.android-arm64.symbols
+
+### App Bundle
+Dropping `app-release.aab` onto the emulator only copied it as a file ("File Copy"),
+while the APK opened the "APK Installer". An AAB is for Google Play, which builds a
+per-device APK from it; testers and the defence need the APK.

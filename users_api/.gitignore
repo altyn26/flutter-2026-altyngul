@@ -51,3 +51,5 @@ app.*.map.json
 *.keystore
 android/key.properties
 env/*.local.json
+# Release artefacts: APKs and symbols are per build, kept outside git
+releases/
