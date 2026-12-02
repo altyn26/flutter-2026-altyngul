@@ -11,6 +11,7 @@ import 'users_model.dart';
 import 'new_user_screen.dart';
 import 'widgets/loading_view.dart';
 import 'widgets/message_view.dart';
+import 'widgets/offline.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -93,19 +94,6 @@ class UserList extends StatelessWidget {
       ),
     );
   }
-}
-
-class Offline extends StatelessWidget {
-  const Offline({super.key, required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => MessageView(
-    icon: Icons.wifi_off,
-    text: 'No connection.\nCheck your network and try again.',
-    onRetry: onRetry,
-  );
 }
 
 class ServerError extends StatelessWidget {
