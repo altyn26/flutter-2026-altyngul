@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import 'widgets/access_error.dart';
 import 'widgets/server_error.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
@@ -95,16 +96,6 @@ class UserList extends StatelessWidget {
       ),
     );
   }
-}
-
-class AccessError extends StatelessWidget {
-  const AccessError({super.key});
-
-  @override
-  Widget build(BuildContext context) => const MessageView(
-    icon: Icons.lock_outline,
-    text: 'Not found or not allowed.',
-  );
 }
 
 class GenericError extends StatelessWidget {
