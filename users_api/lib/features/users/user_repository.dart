@@ -9,12 +9,21 @@ import 'users_cache.dart';
 
 typedef UsersResult = ({List<User> items, bool fromCache});
 
-class UserRepository {
-  UserRepository(this._api, this._cache);
+/// The contract. UsersModel knows only this.
+abstract interface class UserRepository {
+  Future<UsersResult> getAll();
+  Future<User> getById(int id);
+  Future<User> create(User draft);
+}
+
+/// The real implementation: network + cache.
+class HttpUserRepository implements UserRepository {
+  HttpUserRepository(this._api, this._cache);
 
   final ApiClient _api;
   final UsersCache _cache;
 
+  @override
   Future<UsersResult> getAll() async {
     try {
       final http.Response r = await _api.get(_api.uri('/users'));
@@ -34,6 +43,7 @@ class UserRepository {
     }
   }
 
+  @override
   Future<User> getById(int id) async {
     final http.Response r = await _api.get(_api.uri('/users/$id'));
     final data = _api.decode(r);
@@ -43,6 +53,7 @@ class UserRepository {
     );
   }
 
+  @override
   Future<User> create(User draft) async {
     final body = draft.toJson()..remove('id'); // the server assigns id
     final http.Response r = await _api.post(
