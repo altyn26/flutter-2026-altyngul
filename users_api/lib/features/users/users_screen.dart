@@ -9,6 +9,7 @@ import 'user.dart';
 import 'user_detail_screen.dart';
 import 'users_model.dart';
 import 'new_user_screen.dart';
+import 'widgets/message_view.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -109,7 +110,7 @@ class Offline extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => _MessageView(
+  Widget build(BuildContext context) => MessageView(
     icon: Icons.wifi_off,
     text: 'No connection.\nCheck your network and try again.',
     onRetry: onRetry,
@@ -123,7 +124,7 @@ class ServerError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => _MessageView(
+  Widget build(BuildContext context) => MessageView(
     icon: Icons.cloud_off,
     text: 'Server error ($status).\nTry again later.',
     onRetry: onRetry,
@@ -134,7 +135,7 @@ class AccessError extends StatelessWidget {
   const AccessError({super.key});
 
   @override
-  Widget build(BuildContext context) => const _MessageView(
+  Widget build(BuildContext context) => const MessageView(
     icon: Icons.lock_outline,
     text: 'Not found or not allowed.',
   );
@@ -144,42 +145,8 @@ class GenericError extends StatelessWidget {
   const GenericError({super.key});
 
   @override
-  Widget build(BuildContext context) => const _MessageView(
+  Widget build(BuildContext context) => const MessageView(
     icon: Icons.bug_report_outlined,
     text: 'Unexpected response from the server.\nPlease report this bug.',
   );
-}
-
-class _MessageView extends StatelessWidget {
-  const _MessageView({required this.icon, required this.text, this.onRetry});
-
-  final IconData icon;
-  final String text;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final retry = onRetry;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56),
-            const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center),
-            if (retry != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: retry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }
