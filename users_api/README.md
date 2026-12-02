@@ -29,3 +29,20 @@ $ flutter test
 $ tool/check_layers.sh
 (nothing)
 ```
+
+
+## How to run
+
+```bash
+# 1. defaults: local env, public host
+flutter run
+
+# 2. no network: two fake users, nothing leaves the phone
+flutter run --dart-define=USE_FAKES=true
+
+# 3. local environment from a file
+flutter run --dart-define-from-file=env/local.json
+
+# 4. production release APK
+flutter build apk --release --dart-define-from-file=env/prod.json
+```

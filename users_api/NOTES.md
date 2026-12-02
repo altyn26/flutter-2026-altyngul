@@ -220,3 +220,21 @@ Deleting it in a new commit is not enough — it stays in history:
     git push --force
 
 (or BFG: `bfg --delete-files key.properties`). Then treat the old key as burned.
+
+## Level 3: environments
+- `Env` in `lib/core/env.dart` is the only place that calls `fromEnvironment`
+  (`git grep -n fromEnvironment -- lib/` prints only env.dart).
+- `USE_FAKES=true` + airplane mode: 2 fake users, no network at all.
+- `ENV=staging API_HOST=example.invalid`: About shows both; the list shows cached
+  data with the "Saved data · no connection" banner (Practice 12 cache) instead of
+  an empty Offline view, because the users were cached by an earlier run.
+
+### Why the developer host switch can't use fromEnvironment
+`fromEnvironment` is a `const`: the value is baked in when the build runs, one value
+per build. A tester changing it at runtime needs a variable stored on the phone —
+`shared_preferences`, read in `main.dart` on the next start.
+
+### Why it must never be visible in a release build
+It lets anyone point the app at any server: a user could break the app or send their
+data (with the auth token) to a host they don't control. `if (kDebugMode)` is a
+compile-time const, so in release the tile and the prefs read are removed entirely.

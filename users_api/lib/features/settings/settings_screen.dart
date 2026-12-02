@@ -7,6 +7,11 @@ import '../users/users_model.dart';
 import 'settings_model.dart';
 import '../about/about_screen.dart';
 
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/env.dart';
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -66,8 +71,51 @@ class SettingsScreen extends StatelessWidget {
               if (context.mounted) Navigator.of(context).pop();
             },
           ),
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.developer_mode),
+              title: const Text('Developer: API host'),
+              subtitle: const Text('Applies after restart'),
+              onTap: () => _pickHost(context),
+            ),
         ],
       ),
     );
+  }
+}
+
+Future<void> _pickHost(BuildContext context) async {
+  final prefs = SharedPreferencesAsync();
+  final controller = TextEditingController(
+    text: await prefs.getString('devHost') ?? Env.host,
+  );
+  if (!context.mounted) return;
+  final host = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('API host'),
+      content: TextField(controller: controller, autofocus: true),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, ''),
+          child: const Text('Reset'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
+    ),
+  );
+  if (host == null) return;
+  if (host.isEmpty) {
+    await prefs.remove('devHost');
+  } else {
+    await prefs.setString('devHost', host);
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Restart the app to apply')));
   }
 }

@@ -11,10 +11,12 @@ import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/settings/settings_model.dart';
-// import 'features/users/fake_user_repository.dart';
+import 'features/users/fake_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
+
+import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized(); // 1. binding
@@ -23,13 +25,16 @@ Future<void> main() async {
   final city = await prefs.getString('cityFilter');
   const store = SecureStore();
   final token = await store.readToken();
+  // developer override: only debug builds read it
+  final devHost = kDebugMode ? await prefs.getString('devHost') : null;
 
   // composition root: the only place that chooses an implementation
-  final UserRepository repo = HttpUserRepository(
-    ApiClient(store, host: Env.host),
-    UsersCache(),
-  );
-  // final UserRepository repo = FakeUserRepository();
+  final UserRepository repo = Env.useFakes
+      ? FakeUserRepository()
+      : HttpUserRepository(
+          ApiClient(store, host: devHost ?? Env.host),
+          UsersCache(),
+        );
 
   runApp(
     // 3. только теперь первый кадр
