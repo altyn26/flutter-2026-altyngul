@@ -238,3 +238,18 @@ per build. A tester changing it at runtime needs a variable stored on the phone 
 It lets anyone point the app at any server: a user could break the app or send their
 data (with the auth token) to a host they don't control. `if (kDebugMode)` is a
 compile-time const, so in release the tile and the prefs read are removed entirely.
+
+## Level 4: icon, splash, name
+- Icon: `assets/icon/icon.png` (1024², no alpha) + adaptive foreground on `#3F51B5`;
+  splash `#3F51B5` with `splash12.png` for Android 12+ (icon inside the 768 circle).
+- Display name: `android:label="Users"`, `CFBundleDisplayName` = `Users`.
+- Found while generating the splash: `ios/Runner/Info.plist` was truncated at line 31
+  (since Practice 12, when the camera usage strings were added) — invalid XML, an
+  iOS build would have failed. Restored the full file with both usage strings.
+- Removed INTERNET from the main manifest and ran a release build: the Offline view
+  instantly and forever. The debug manifest declares INTERNET for you, the main one
+  does not — debug works, release cannot open a socket. Put it back.
+
+  - Installing the release over the debug build failed: "signatures do not match" —
+  Android refuses an update signed with a different key. Flutter uninstalled the
+  debug version first.
