@@ -34,5 +34,17 @@ void main() {
       final repo = repoWith((_) async => throw const SocketException('down'));
       await expectLater(repo.getById(1), throwsA(isA<NoConnectionException>()));
     });
+
+    test('lat as a number → BadResponseException, not a crash', () async {
+      const body = '''
+[{"id": 1, "name": "Leanne Graham", "username": "Bret",
+  "email": "Sincere@april.biz", "phone": "1", "website": null,
+  "address": {"street": "s", "suite": "s", "city": "Gwenborough",
+    "zipcode": "z", "geo": {"lat": -37.3159, "lng": "81.1496"}},
+  "company": {"name": "c", "catchPhrase": "p"}}]
+''';
+      final repo = repoWith((_) async => http.Response(body, 200));
+      await expectLater(repo.getAll(), throwsA(isA<BadResponseException>()));
+    });
   });
 }
