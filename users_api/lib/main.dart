@@ -9,6 +9,7 @@ import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/settings/settings_model.dart';
+// import 'features/users/fake_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -21,6 +22,13 @@ Future<void> main() async {
   const store = SecureStore();
   final token = await store.readToken();
 
+  // composition root: the only place that chooses an implementation
+  final UserRepository repo = HttpUserRepository(
+    ApiClient(store),
+    UsersCache(),
+  );
+  // final UserRepository repo = FakeUserRepository();
+
   runApp(
     // 3. только теперь первый кадр
     MultiProvider(
@@ -30,11 +38,8 @@ Future<void> main() async {
           create: (_) => SettingsModel(prefs, dark: dark, city: city),
         ),
         ChangeNotifierProvider(
-          // composition root: the only place that wires the dependencies
           create: (_) {
-            final model = UsersModel(
-              UserRepository(ApiClient(store), UsersCache()),
-            );
+            final model = UsersModel(repo);
             unawaited(model.load());
             return model;
           },
