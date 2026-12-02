@@ -15,6 +15,7 @@ import 'new_user_screen.dart';
 import 'widgets/loading_view.dart';
 import 'widgets/message_view.dart';
 import 'widgets/offline.dart';
+import 'widgets/user_list.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -65,36 +66,5 @@ class UsersScreen extends StatelessWidget {
       ServerException(:final status) => ServerError(status, onRetry: m.load),
       BadResponseException() => const GenericError(),
     };
-  }
-}
-
-class UserList extends StatelessWidget {
-  const UserList(this.users, {super.key});
-
-  final List<User> users;
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: context.read<UsersModel>().load,
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: users.length,
-        separatorBuilder: (context, index) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          final u = users[index];
-          return ListTile(
-            leading: CircleAvatar(child: Text('${u.id}')),
-            title: Text(u.name),
-            subtitle: Text('${u.email} · ${u.address.city}'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => UserDetailScreen(user: u),
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }
