@@ -180,3 +180,43 @@ a crash or a false "No users here".
   never typed in Gradle.
 - Broke it on purpose: `versionCode = 1` in Gradle + pubspec `1.0.1+3` → About still
   showed `1.0.1 (1)`. That is the third-upload rejection: the store sees build 1 again.
+
+  ## Level 2: signing key
+- Keystore: `C:\Users\baisu\upload-keystore.jks` (outside the project folder)
+- Backup: Telegram Saved Messages (password stored separately)
+
+## Level 2: signing key
+- Keystore: `C:\Users\baisu\upload-keystore.jks` (outside the project folder)
+- Backup: Telegram Saved Messages (password stored separately)
+- `android/key.properties` is ignored: `git check-ignore -v android/key.properties`
+  → `android/.gitignore:12:key.properties`
+
+### Proof that the release is signed with my key
+`keytool -printcert -jarfile app-release.apk` prints "Not a signed jar file":
+with minSdk ≥ 24 the APK is signed only with the v2 scheme, and keytool reads
+only v1 (JAR) signatures. Checked with apksigner instead:
+
+    apksigner verify --print-certs -v app-release.apk
+    Verifies
+    Verified using v1 scheme (JAR signing): false
+    Verified using v2 scheme (APK Signature Scheme v2): true
+    Number of signers: 1
+    V2 Signer: certificate DN: CN=Altyngul Baisultanova, OU=Student, O=KBTU, L=Almaty, ST=Almaty, C=KZ
+    V2 Signer: certificate SHA-256 digest: e6cfe223981a2c96837907d9391819c7a65067aa196b5ac5e9abfc76fd8f0041
+
+### If the key and applicationId had been committed
+- Anyone could build an APK with `kz.altyngul.users`, sign it with my key and
+  Android would install it as an **update** to my app — with their code, and
+  access to my app's data on that phone.
+- With **Play App Signing** my key is only the *upload* key: Google holds the
+  real signing key. I would request an upload-key reset in Play Console, make a
+  new keystore and continue — users notice nothing. Without it the signing key
+  cannot be changed: the only way out is a new applicationId, i.e. a new app.
+
+### Scrubbing a file from git history
+Deleting it in a new commit is not enough — it stays in history:
+
+    git filter-repo --path android/key.properties --invert-paths
+    git push --force
+
+(or BFG: `bfg --delete-files key.properties`). Then treat the old key as burned.
