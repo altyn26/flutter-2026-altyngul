@@ -101,3 +101,9 @@ must copy them to a permanent location myself.
 - iOS (not tested, no Mac): the system dialog appears only once. After one "Don't Allow" permission_handler reports permanentlyDenied and the only way back is openAppSettings(). The fourth Photos state is called limited (the user shared only selected photos).
 - launchUrl(Uri.parse('kbtu.edu.kz')) without a scheme returned false and nothing opened; with https:// the browser opens. I check the bool and show "No app can open this".
 - The camera photo is copied to Documents/avatar.jpg because image_picker keeps camera photos only in a temporary cache; the path is stored in shared_preferences, so the photo survives a restart.
+
+## Practice 13 — Level 2
+Against the old UsersModel that built its own repository inside, the first line
+of the "NoConnection sets error" test I cannot write is the arrange step: there is
+no way to hand the model a FakeUserRepository(fail: true), so the only way to get
+a NoConnectionException would be to really turn off the network.
