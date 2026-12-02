@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import 'widgets/access_error.dart';
+import 'widgets/generic_error.dart';
 import 'widgets/server_error.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
@@ -96,14 +97,4 @@ class UserList extends StatelessWidget {
       ),
     );
   }
-}
-
-class GenericError extends StatelessWidget {
-  const GenericError({super.key});
-
-  @override
-  Widget build(BuildContext context) => const MessageView(
-    icon: Icons.bug_report_outlined,
-    text: 'Unexpected response from the server.\nPlease report this bug.',
-  );
 }
