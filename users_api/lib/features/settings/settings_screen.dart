@@ -5,6 +5,7 @@ import '../auth/auth_model.dart';
 import '../profile/profile_screen.dart';
 import '../users/users_model.dart';
 import 'settings_model.dart';
+import '../about/about_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -41,6 +42,13 @@ class SettingsScreen extends StatelessWidget {
                   DropdownMenuItem<String?>(value: c, child: Text(c)),
               ],
               onChanged: settings.setCity,
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
             ),
           ),
           ListTile(

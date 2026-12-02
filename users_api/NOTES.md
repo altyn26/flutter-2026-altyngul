@@ -167,3 +167,16 @@ fail loudly; but Geo cannot know that the server broke the contract or what the 
 should see. The repository is the border with the outside world, so it maps the
 TypeError to `BadResponseException` and the screen shows the generic error instead of
 a crash or a false "No users here".
+
+# Practice 14 - NOTES
+
+## Level 1: version 1.0.0+1
+- `1.0.0` — version name (Android `versionName`, iOS `CFBundleShortVersionString`).
+  For people: shown in the store and on the About screen. MAJOR.minor.patch —
+  changes when users should notice.
+- `+1` — build number (Android `versionCode`, iOS `CFBundleVersion`).
+  For the store: must be greater than the last upload, so it changes on **every** upload.
+- Both are read from pubspec through `flutter.versionCode` / `flutter.versionName`;
+  never typed in Gradle.
+- Broke it on purpose: `versionCode = 1` in Gradle + pubspec `1.0.1+3` → About still
+  showed `1.0.1 (1)`. That is the third-upload rejection: the store sees build 1 again.

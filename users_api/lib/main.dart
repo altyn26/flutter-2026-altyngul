@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/env.dart';
+
 import 'app.dart';
 import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
@@ -24,7 +26,7 @@ Future<void> main() async {
 
   // composition root: the only place that chooses an implementation
   final UserRepository repo = HttpUserRepository(
-    ApiClient(store),
+    ApiClient(store, host: Env.host),
     UsersCache(),
   );
   // final UserRepository repo = FakeUserRepository();
